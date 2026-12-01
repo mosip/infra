@@ -69,7 +69,7 @@ apps:
   config-server:
     namespace: config-server
     enabled: true
-    version: 12.0.4-develop
+    version: 12.0.4
     chart: mosip/config-server
     valuesFile: "$WORKDIR/utils/config-server-values.yaml"
     wait: true
@@ -482,7 +482,7 @@ apps:
   idrepo-saltgen:
     namespace: idrepo
     enabled: true
-    version: 12.2.4
+    version: 12.3.1
     chart: mosip/idrepo-saltgen
     # set:
     #   image.repository: ""
@@ -495,11 +495,11 @@ apps:
   credential:
     namespace: idrepo
     enabled: true
-    version: 12.2.4
+    version: 12.3.1
     chart: mosip/credential
     set:
       # image.repository: "mosipid/credential-service"
-      # image.tag: "1.2.2.2"
+      # image.tag: "1.2.3.1"
       replicaCount: 2      
       resources.limits.cpu: "500m"
       resources.limits.memory: "3000Mi"
@@ -511,11 +511,11 @@ apps:
   credentialrequest:
     namespace: idrepo
     enabled: true
-    version: 12.2.4
+    version: 12.3.1
     chart: mosip/credentialrequest
     set:
       # image.repository: "mosipid/credential-request-generator"
-      # image.tag: "1.2.2.2"
+      # image.tag: "1.2.3.1"
       replicaCount: 2      
       resources.limits.cpu: "1"
       resources.limits.memory: "4000Mi"
@@ -528,24 +528,24 @@ apps:
   identity:
     namespace: idrepo
     enabled: true
-    version: 12.2.4
+    version: 12.3.1
     chart: mosip/identity
     set:
       replicaCount: 2    
     #   image.repository: "mosipid/id-repository-identity-service"
-    #   image.tag: "1.2.2.2"
+    #   image.tag: "1.2.3.1"
     priority: -7
     timeout: 1200
 
   vid:
     namespace: idrepo
     enabled: true
-    version: 12.2.4
+    version: 12.3.1
     chart: mosip/vid
     set:
       replicaCount: 2    
     #   image.repository: "mosipid/id-repository-vid-service"
-    #   image.tag: "1.2.2.2"
+    #   image.tag: "1.2.3.1"
     priority: -6
     timeout: 1200
 
@@ -566,11 +566,12 @@ apps:
   pms-partner:
     namespace: pms
     enabled: true
-    version: 12.2.3
+    version: 12.2.4
     chart: mosip/pms-partner
     set:
-      # image.repository: "mosipid/partner-management-service"
-      # image.tag: "1.2.2.1"
+      # chart 12.2.4 defaults image.tag to "12.2.4", which is not published; pin the release image.
+      image.repository: "mosipid/partner-management-service"
+      image.tag: "1.2.2.4"
       istio.corsPolicy.allowOrigins[0].prefix: "https://pmp.${domain_name}"
     priority: -9
     timeout: 1200
@@ -579,11 +580,12 @@ apps:
   pms-policy:
     namespace: pms
     enabled: true
-    version: 12.2.3
+    version: 12.2.4
     chart: mosip/pms-policy
     set:
-      # image.repository: "mosipid/partner-management-service"
-      # image.tag: "1.2.2.1"
+      # chart 12.2.4 defaults image.tag to "12.2.4", which is not published; pin the release image.
+      image.repository: "mosipid/policy-management-service"
+      image.tag: "1.2.2.4"
       istio.corsPolicy.allowOrigins[0].prefix: "https://pmp.${domain_name}"
     priority: -9
     timeout: 1200
@@ -606,11 +608,11 @@ apps:
   pmp-revamp-ui:
     namespace: pms
     enabled: true
-    version: 12.2.2
+    version: 12.2.4
     chart: mosip/pmp-revamp-ui
     set:
-      # image.repository: "mosipqa/pmp-revamp-ui"
-      # image.tag: "develop"
+      # image.repository: "mosipid/pmp-revamp-ui"
+      # image.tag: "1.2.2.4"
       pmp_revamp.react_app_partner_manager_api_base_url: "https://api-internal.${domain_name}/v1/partnermanager"
       pmp_revamp.react_app_policy_manager_api_base_url: "https://api-internal.${domain_name}/v1/policymanager"
       pmp_revamp.pms_partner_manager_internal_service_url: "http://pms-partner.pms/v1/partnermanager"

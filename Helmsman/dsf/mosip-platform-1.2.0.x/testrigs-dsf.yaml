@@ -78,12 +78,12 @@ apps:
 
       modules.idrepo.enabled: true
       modules.idrepo.image.repository: mosipid/apitest-idrepo
-      modules.idrepo.image.tag: 1.2.2.4
+      modules.idrepo.image.tag: 1.2.3.1
       modules.idrepo.image.pullPolicy: Always
 
       modules.partner.enabled: true
       modules.partner.image.repository: mosipid/apitest-pms
-      modules.partner.image.tag: 1.2.2.2
+      modules.partner.image.tag: 1.2.2.4
       modules.partner.image.pullPolicy: Always
 
       modules.pms.enabled: false
