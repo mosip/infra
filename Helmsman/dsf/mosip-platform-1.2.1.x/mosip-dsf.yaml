@@ -1013,7 +1013,8 @@ apps:
   resident:
     namespace: resident
     enabled: true
-    version: 1.3.0
+    # DSD-11169: resident from release-1.3.x (chart 1.3.3-develop, default image mosipqa/resident-service:1.3.x)
+    version: 1.3.3-develop
     chart: mosip/resident
     set:
       # image.repository: "mosipdev/resident-service"
