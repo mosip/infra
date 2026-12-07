@@ -14,8 +14,8 @@ specific_availability_zones = []
 #                         after, so api.<domain> and the public subdomains
 #                         point to the new IP.
 #   Keep the AMI's CPU architecture (x86: t3a / m6a / m7a).
-k8s_instance_type   = "t3a.2xlarge"
-nginx_instance_type = "t3a.2xlarge"
+k8s_instance_type   = "m6a.2xlarge"
+nginx_instance_type = "m6a.2xlarge"
 
 nginx_node_root_volume_size   = 24
 k8s_instance_root_volume_size = 64
