@@ -69,7 +69,7 @@ jobs:
       - name: Install ansible-core + collections
         run: |
           pip install ansible-core pyyaml
-          ansible-galaxy collection install -r ansible/requirements.yml
+          .github/scripts/install-ansible-collections.sh ansible/requirements.yml
 
       - name: Inventory generator + dns role unit tests
         run: |
