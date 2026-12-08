@@ -31,6 +31,16 @@ DSFs live in one folder per profile — `mosip-platform-1.2.0.x`, `mosip-platfor
 
 Both run from the `helmsman_external.yml` workflow (Actions tab: **Deploy External services of mosip using Helmsman**; called *External + Prereqs* in the docs) — see the [External + Prereqs guide](../../docs/HELMSMAN_EXTERNAL_GUIDE.md).
 
+### regclient.lastUpdated
+
+The `mosip/regclient` chart requires `regclient.lastUpdated` (yyyyMMddHHmmss) on first install. It is the wall-clock start of the client software-update grace period (`softwareUpdateCheck_configured_frequency`). Set it via envsubst before running Helmsman, for example:
+
+```bash
+export regclient_last_updated=$(date +%Y%m%d%H%M%S)
+```
+
+Use the clients' local timezone wall-clock. On same-version upgrades, keep the same value (or rely on chart lookup reuse when supported) so the grace period does not restart. Do not use the legacy value `20200729125958`.
+
 ### Deploy Mosip core services
 
 To deploy Mosip core services, we have the below dsf file, i.e.,

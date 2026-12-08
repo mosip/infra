@@ -1144,6 +1144,10 @@ apps:
       regclient.upgradeServerUrl: "https://regclient.${domain_name}"
       regclient.healthCheckUrl: "https://api-internal.${domain_name}/v1/syncdata/actuator/health"
       regclient.hostName: "api-internal.${domain_name}"
+      # Required on first install (yyyyMMddHHmmss, client local wall-clock). Same-version upgrades can omit
+      # if the published chart supports Helm lookup reuse. Export before envsubst/helmsman, e.g.:
+      #   export regclient_last_updated=$(date +%Y%m%d%H%M%S)
+      regclient.lastUpdated: "${regclient_last_updated}"
       istio.host: "regclient.${domain_name}"
       # regclient needs Artifactory 1.2.0.2: envFrom artifactory-1202-share instead of
       # the chart default artifactory-share (an indexed set replaces the default list).
