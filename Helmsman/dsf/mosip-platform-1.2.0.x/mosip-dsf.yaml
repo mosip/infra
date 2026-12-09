@@ -1107,6 +1107,9 @@ apps:
       regclient.upgradeServerUrl: "https://regclient.${domain_name}"
       regclient.healthCheckUrl: "https://api-internal.${domain_name}/v1/syncdata/actuator/health"
       regclient.hostName: "api-internal.${domain_name}"
+      # Required by Helmsman (must be set). Resolved in helmsman_mosip.yml: workflow input /
+      # vars.REGCLIENT_LAST_UPDATED → existing ConfigMap date → date(1) on first install.
+      regclient.lastUpdated: "${regclient_last_updated}"
       istio.host: "regclient.${domain_name}"
     priority: -1
     timeout: 1200
