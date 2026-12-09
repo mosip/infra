@@ -31,6 +31,10 @@ on:
         description: "Environment name (e.g. sandbox, dev, staging)"
         required: false
         type: string
+      regclient_last_updated:
+        description: "Optional regclient.lastUpdated (yyyyMMddHHmmss). If empty, reuse ConfigMap date or use date(1) on first install. Prefer clients' local wall-clock (runner date is UTC)."
+        required: false
+        type: string
   push:
     paths:
       - Helmsman/dsf/**/mosip-dsf.yaml
@@ -240,6 +244,35 @@ jobs:
           echo "domain_name=$domain_name"
           echo "env_name=$env_name"
 
+      # Helmsman requires every ${VAR} in the DSF to be set. Resolve lastUpdated without
+      # resetting the client grace period on every upgrade: input/vars → ConfigMap → date(1).
+      - name: Resolve regclient lastUpdated
+        env:
+          INPUT_LAST_UPDATED: ${{ github.event.inputs.regclient_last_updated || vars.REGCLIENT_LAST_UPDATED }}
+        run: |
+          set -euo pipefail
+          v="${INPUT_LAST_UPDATED:-}"
+          if [ -z "$v" ]; then
+            v=$(kubectl -n regclient get cm -l 'app.kubernetes.io/instance=regclient' --ignore-not-found \
+                  -o jsonpath='{range .items[*]}{.data.maven-metadata\.xml}{end}' \
+                | sed -n 's:.*<lastUpdated>\([0-9]\{14\}\)</lastUpdated>.*:\1:p' | head -1)
+          fi
+          if [ -z "$v" ]; then
+            v=$(kubectl -n regclient get cm regclient --ignore-not-found \
+                  -o jsonpath='{.data.maven-metadata\.xml}' \
+                | sed -n 's:.*<lastUpdated>\([0-9]\{14\}\)</lastUpdated>.*:\1:p' | head -1)
+          fi
+          if [ -z "$v" ] || [ "$v" = "20200729125958" ]; then
+            # First install or legacy hard-coded chart value. Runner clock is UTC;
+            # override via workflow input / vars.REGCLIENT_LAST_UPDATED for local wall-clock.
+            v=$(date +%Y%m%d%H%M%S)
+            echo "Using new lastUpdated=$v (first install or legacy date)"
+          else
+            echo "Reusing lastUpdated=$v"
+          fi
+          [[ "$v" =~ ^[0-9]{14}$ ]] || { echo "::error::invalid regclient_last_updated: $v"; exit 1; }
+          echo "regclient_last_updated=$v" >> "$GITHUB_ENV"
+
       - name: Initiate helmsman to apply the DSF configurations.
         run: |
           export HOME="${{ github.workspace }}"
@@ -248,6 +281,7 @@ jobs:
           # Verify tools are available
           echo "Using kubectl: $(which kubectl)"
           echo "Using kubeconfig: $KUBECONFIG"
+          echo "regclient_last_updated=$regclient_last_updated"
 
           # Run helmsman with the determined mode and profile
           echo "Using profile: $PROFILE"

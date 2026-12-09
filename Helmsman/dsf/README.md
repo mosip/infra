@@ -33,13 +33,17 @@ Both run from the `helmsman_external.yml` workflow (Actions tab: **Deploy Extern
 
 ### regclient.lastUpdated
 
-The `mosip/regclient` chart requires `regclient.lastUpdated` (yyyyMMddHHmmss) on first install. It is the wall-clock start of the client software-update grace period (`softwareUpdateCheck_configured_frequency`). Set it via envsubst before running Helmsman, for example:
+The `mosip/regclient` chart requires `regclient.lastUpdated` (yyyyMMddHHmmss) on first install. It is the wall-clock start of the client software-update grace period (`softwareUpdateCheck_configured_frequency`).
 
-```bash
-export regclient_last_updated=$(date +%Y%m%d%H%M%S)
-```
+`helmsman_mosip.yml` resolves it before Helmsman runs (required: Helmsman fails if `${regclient_last_updated}` is unset):
 
-Use the clients' local timezone wall-clock. On same-version upgrades, keep the same value (or rely on chart lookup reuse when supported) so the grace period does not restart. Do not use the legacy value `20200729125958`.
+1. Workflow input `regclient_last_updated`, or environment variable `vars.REGCLIENT_LAST_UPDATED`, if set
+2. Else the existing regclient ConfigMap `<lastUpdated>` (same-version upgrades — does not reset the grace period)
+3. Else `date +%Y%m%d%H%M%S` on the runner (UTC) for first install / legacy `20200729125958`
+
+Prefer the clients' local wall-clock when setting the input/variable; the runner default is UTC. Do not use the legacy value `20200729125958`.
+
+**Note:** pinned DSF chart versions `1.3.0-beta.1` / `12.0.3` still hard-code the legacy date until those charts are republished with registration-client #849. Bump the DSF `regclient.version` when the new charts are published.
 
 ### Deploy Mosip core services
 
