@@ -27,8 +27,32 @@ configure_components:
 # DNS names. Public → CNAME to api.<domain>; internal → CNAME to
 # api-internal.<domain>. Used by the dns component and for nginx's
 # public_domain_list.
-subdomain_public: [resident, prereg, esignet, healthservices, signup]
-subdomain_internal: [admin, iam, activemq, kafka, kibana, grafana, postgres, smtp, pmp, minio, regclient, compliance]
+#
+# mosip-lite maps every app host to api-internal (see aws/dns.tfvars).
+# Keep profile lists aligned so nginx / inventory see the same names.
+subdomain_public: []
+subdomain_internal:
+  - prereg
+  - activemq
+  - kibana
+  - admin
+  - regclient
+  - minio
+  - kafka
+  - iam
+  - postgres
+  - pmp
+  - pmp-revamp
+  - resident
+  - compliance
+  - esignet
+  - smtp
+  - signup
+  - healthservices
+  - injicertify
+  - injiverify
+  - injiweb
+  - inji-datashare
 
 # Ansible defaults for this profile. Lowest precedence: hosts.yml vars,
 # tfvars-derived values and --set all override them.

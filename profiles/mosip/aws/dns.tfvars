@@ -6,40 +6,48 @@
 #
 # Everything below is optional.
 
-# ── Add a subdomain to THIS environment (optional) ────────────────────────────
-# Default (commented out): the subdomains in ../profile.yml.
-# Uncomment to add names without repeating the profile's list — only the new
-# names are written, everything else stays as it is:
-# additional_subdomain_internal = ["reports"]   # CNAME -> api-internal.<domain> (VPN only)
-# additional_subdomain_public   = ["portal"]    # CNAME -> api.<domain> (internet)
-# Then run COMPONENT=dns (non-Route53 providers: COMPONENT=configure). Expect
-# "1 to add" per new name; the wildcard certificate already covers it, but
-# the app needs an istio Gateway/VirtualService for the new host.
-#   - A name that's already listed is ignored (no duplicate record).
-#   - A record that exists in Route53 but was made by hand is taken over with
-#     the planned value (allow_overwrite = true); set allow_overwrite = false
-#     to make the apply fail instead.
-#   - Back to default: remove the name and apply — only that record is deleted.
-# Careful: subdomain_public / subdomain_internal (below) REPLACE the profile's
-# list — a name left out of them is deleted.
+# mosip-lite: all app hosts CNAME to api-internal (VPN / private nginx).
+# Apex mosip-lite.mosip.net is still created by the dns module as a CNAME
+# to api-internal.<domain>.
+subdomain_public   = []
+subdomain_internal = [
+  "prereg",
+  "activemq",
+  "kibana",
+  "admin",
+  "regclient",
+  "minio",
+  "kafka",
+  "iam",
+  "postgres",
+  "pmp",
+  "pmp-revamp",
+  "resident",
+  "compliance",
+  "esignet",
+  "smtp",
+  "signup",
+  "healthservices",
+  "injicertify",
+  "injiverify",
+  "injiweb",
+  "inji-datashare",
+]
 
-# Several hosted zones (same AWS account), by ID or by name. Without `zones`,
-# every record goes to zone_id from common.tfvars.
-# zones = {
-#   public   = { name = "mosip.example.org" }                  # public zone
-#   internal = { name = "mosip.example.org", private = true }  # private zone, same name (split-horizon)
-#   partner  = { zone_id = "Z0123456789ABCDEFGHI" }            # another domain
-# }
-# public_zone   = "public"     # api.<domain> + public subdomains
-# internal_zone = "internal"   # api-internal.<domain>, bare domain, internal subdomains
+# Both api and api-internal A records → nginx private IP.
+nginx_public_ip  = "10.0.15.84"
+nginx_private_ip = "10.0.15.84"
 
-# Any other record, in any zone above (default: the "default" zone).
-# extra_records = {
-#   verify = { name = "_verify.partner.org", type = "TXT", records = ["token"], zone = "partner" }
-#   mail   = { name = "mosip.example.org", type = "MX", records = ["10 mx.example.org"] }
-# }
-
-# Point the records at a host that isn't the tagged nginx instance, e.g. a
-# data-centre nginx whose domain is in Route53:
-# nginx_public_ip  = "203.0.113.10"
-# nginx_private_ip = "10.10.0.10"
+# Let's Encrypt DNS-01 challenges for *.mosip-lite.mosip.net + apex.
+# Remove after the wildcard cert is issued if the values are no longer needed.
+extra_records = {
+  acme_challenge = {
+    name            = "_acme-challenge.mosip-lite.mosip.net"
+    type            = "TXT"
+    records = [
+      "-lRvZ6vDTszjV-zh9RUJGMJk6bJShxSwygh19lmPxIU",
+      "IxjhPM6Wyf_7CyfTT2bnfrwJ3FqsAJLSrgWjls7pMhI",
+    ]
+    allow_overwrite = true
+  }
+}
