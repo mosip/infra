@@ -96,7 +96,7 @@ apps:
       databases.mosip_prereg.port: ${db_port}
 
       databases.mosip_idrepo.enabled: "true"
-      databases.mosip_idrepo.branch: "v1.3.1"
+      databases.mosip_idrepo.branch: "release-1.4.x"
       databases.mosip_idrepo.host: "postgres.${domain_name}"
       databases.mosip_idrepo.port: ${db_port}
 
@@ -106,12 +106,12 @@ apps:
       databases.mosip_ida.port: ${db_port}
 
       databases.mosip_credential.enabled: "true"
-      databases.mosip_credential.branch: "v1.3.1"
+      databases.mosip_credential.branch: "release-1.4.x"
       databases.mosip_credential.host: "postgres.${domain_name}"
       databases.mosip_credential.port: ${db_port}
 
       databases.mosip_regprc.enabled: "true"
-      databases.mosip_regprc.branch: "v1.3.1"
+      databases.mosip_regprc.branch: "release-1.4.x"
       databases.mosip_regprc.host: "postgres.${domain_name}"
       databases.mosip_regprc.port: ${db_port}
 
@@ -126,7 +126,7 @@ apps:
       databases.mosip_hotlist.port: ${db_port}
 
       databases.mosip_resident.enabled: "true"
-      databases.mosip_resident.branch: "v1.3.0"
+      databases.mosip_resident.branch: "release-1.3.x"
       databases.mosip_resident.host: "postgres.${domain_name}"
       databases.mosip_resident.port: ${db_port}
 
