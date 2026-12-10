@@ -123,14 +123,12 @@ apps:
   mock-abis:
     namespace: abis
     enabled: true
-    version: 1.3.1
+    version: 1.4.0-beta.1-develop
     chart: mosip/mock-abis
-    # set:
-    #   image.repository: "mosipdev/mock-abis"
-    #   image.tag: "release-1.3.x"
+    set:
+      image.repository: "mosipqa/mock-abis"
+      image.tag: "1.4.x"
     #   startupProbe.failureThreshold: 60
-    #   image.repository: ""
-    #   image.tag: ""
     timeout: 1200
     priority: -24
 
@@ -138,15 +136,13 @@ apps:
   mock-mv:
     namespace: abis
     enabled: true
-    version: 1.3.1
+    version: 1.4.0-beta.1-develop
     chart: mosip/mock-mv
-    # set:
-    #   image.repository: "mosipdev/mock-mv"
-    #   image.tag: "release-1.3.x"
+    set:
+      image.repository: "mosipqa/mock-mv"
+      image.tag: "1.4.x"
     #   resources.requests.cpu: 200m
     #   resources.requests.memory: 1500Mi
-    #   image.repository: ""
-    #   image.tag: ""
     timeout: 1200
     priority: -24
 
@@ -373,11 +369,11 @@ apps:
   packetmanager:
     namespace: packetmanager
     enabled: true
-    version: 1.3.1
+    version: 1.4.0-beta.1-develop
     chart: mosip/packetmanager
-    # set:
-    #   image.repository: "mosipdev/commons-packet-service"
-    #   image.tag: "release-1.3.x"
+    set:
+      image.repository: "mosipqa/commons-packet-service"
+      image.tag: "1.4.x"
     priority: -10
     timeout: 1200
 
@@ -487,11 +483,11 @@ apps:
   credential:
     namespace: idrepo
     enabled: true
-    version: 1.3.1
+    version: 1.4.0-beta.1-develop
     chart: mosip/credential
-    # set:
-    #   image.repository: "mosipdev/credential-service"
-    #   image.tag: "release-1.3.x"
+    set:
+      image.repository: "mosipqa/credential-service"
+      image.tag: "1.4.x"
     #   resources.limits.cpu: "500m"
     #   resources.limits.memory: "3000Mi"
     #   resources.requests.cpu: "200m"
@@ -502,11 +498,11 @@ apps:
   credentialrequest:
     namespace: idrepo
     enabled: true
-    version: 1.3.1
+    version: 1.4.0-beta.1-develop
     chart: mosip/credentialrequest
-    # set:
-    #   image.repository: "mosipdev/credential-request-generator"
-    #   image.tag: "release-1.3.x"
+    set:
+      image.repository: "mosipqa/credential-request-generator"
+      image.tag: "1.4.x"
     #   resources.limits.cpu: "1"
     #   resources.limits.memory: "4000Mi"
     #   resources.requests.cpu: "1"
@@ -517,22 +513,22 @@ apps:
   identity:
     namespace: idrepo
     enabled: true
-    version: 1.3.1
+    version: 1.4.0-beta.1-develop
     chart: mosip/identity
-    # set:
-    #   image.repository: "mosipdev/id-repository-identity-service"
-    #   image.tag: "release-1.3.x"
+    set:
+      image.repository: "mosipqa/id-repository-identity-service"
+      image.tag: "1.4.x"
     priority: -7
     timeout: 1200
 
   vid:
     namespace: idrepo
     enabled: true
-    version: 1.3.1
+    version: 1.4.0-beta.1-develop
     chart: mosip/vid
-    # set:
-    #   image.repository: "mosipdev/id-repository-vid-service"
-    #   image.tag: "release-1.3.x"
+    set:
+      image.repository: "mosipqa/id-repository-vid-service"
+      image.tag: "1.4.x"
     priority: -6
     timeout: 1200
 
@@ -631,16 +627,16 @@ apps:
   regproc-workflow:
     namespace: regproc
     enabled: true
-    version: 1.3.1
+    version: 1.4.0-beta.1-develop
     chart: mosip/regproc-workflow
-    # set:
+    set:
+      image.repository: "mosipqa/registration-processor-workflow-manager-service"
+      image.tag: "1.4.x"
     #   resources.limits.cpu: "500m"
     #   resources.limits.memory: "3000Mi"
     #   resources.requests.cpu: "200m"
     #   resources.requests.memory: "1000Mi"
     #   livenessProbe.periodSeconds: "30"
-    #   image.repository: "mosipdev/registration-processor-workflow-manager-service"
-    #   image.tag: "release-1.3.x"
     priority: -8
     timeout: 1200
     hooks:
@@ -649,57 +645,59 @@ apps:
   regproc-status:
     namespace: regproc
     enabled: true
-    version: 1.3.1
+    version: 1.4.0-beta.1-develop
     chart: mosip/regproc-status
-    # set:
+    set:
+      image.repository: "mosipqa/registration-processor-registration-status-service"
+      image.tag: "1.4.x"
     #   resources.limits.cpu: "500m"
     #   resources.limits.memory: "4000Mi"
     #   resources.requests.cpu: "100m"
     #   resources.requests.memory: "1000Mi"
     #   livenessProbe.periodSeconds: "30"
-    #   image.repository: "mosipdev/registration-processor-registration-status-service"
-    #   image.tag: "release-1.3.x"
     timeout: 1200
     priority: -7
 
   regproc-camel:
     namespace: regproc
     enabled: true
-    version: 1.3.1
+    version: 1.4.0-beta.1-develop
     chart: mosip/regproc-camel
-    # set:
+    set:
+      image.repository: "mosipqa/registration-processor-common-camel-bridge"
+      image.tag: "1.4.x"
     #   resources.limits.cpu: "1"
     #   resources.limits.memory: "2000Mi"
     #   resources.requests.cpu: "100m"
     #   resources.requests.memory: "1500Mi"
     #   livenessProbe.periodSeconds: "30"
-    #   image.repository: "mosipdev/registration-processor-common-camel-bridge"
-    #   image.tag: "release-1.3.x"
     timeout: 1200
     priority: -7
 
   regproc-pktserver:
     namespace: regproc
     enabled: true
-    version: 1.3.1
+    version: 1.4.0-beta.1-develop
     chart: mosip/regproc-pktserver
-    # set:
+    set:
+      image.repository: "mosipqa/registration-processor-dmz-packet-server"
+      image.tag: "1.4.x"
     #   resources.limits.cpu: "500m"
     #   resources.limits.memory: "1250Mi"
     #   resources.requests.cpu: "500m"
     #   resources.requests.memory: "1000Mi"
     #   livenessProbe.periodSeconds: "30"
-    #   image.repository: "mosipdev/registration-processor-dmz-packet-server"
-    #   image.tag: "release-1.3.x"
     timeout: 1200
     priority: -7
 
   regproc-group1:
     namespace: regproc
     enabled: true
-    version: 1.3.1
+    version: 1.4.0-beta.1-develop
     chart: mosip/regproc-group1
     set:
+      image.repository: "mosipqa/registration-processor-stage-group-1"
+      image.tag: "1.4.x"
       # resources.limits.cpu: "1"
       # resources.limits.memory: "5000Mi"
       # resources.requests.cpu: "100m"
@@ -707,19 +705,17 @@ apps:
       persistence.storageClass: nfs-csi
       persistence.size: 5Gi
       livenessProbe.periodSeconds: "30"
-      # image.repository: "mosipdev/registration-processor-stage-group-1"
-      # image.tag: "release-1.3.x"
     timeout: 1200
     priority: -7
 
   regproc-group2:
     namespace: regproc
     enabled: true
-    version: 1.3.1
+    version: 1.4.0-beta.1-develop
     chart: mosip/regproc-group2
-    # set:
-      # image.repository: "mosipdev/registration-processor-stage-group-2"
-      # image.tag: "release-1.3.x"
+    set:
+      image.repository: "mosipqa/registration-processor-stage-group-2"
+      image.tag: "1.4.x"
       # resources.limits.cpu: "500m"
       # resources.limits.memory: "4000Mi"
       # resources.requests.cpu: "500m"
@@ -732,11 +728,11 @@ apps:
   regproc-group3:
     namespace: regproc
     enabled: true
-    version: 1.3.1
+    version: 1.4.0-beta.1-develop
     chart: mosip/regproc-group3
-    # set:
-    #   image.repository: "mosipdev/registration-processor-stage-group-3"
-    #   image.tag: "release-1.3.x"
+    set:
+      image.repository: "mosipqa/registration-processor-stage-group-3"
+      image.tag: "1.4.x"
     #   resources.limits.cpu: "500m"
     #   resources.limits.memory: "3000Mi"
     #   resources.requests.cpu: "500m"
@@ -748,11 +744,11 @@ apps:
   regproc-group4:
     namespace: regproc
     enabled: true
-    version: 1.3.1
+    version: 1.4.0-beta.1-develop
     chart: mosip/regproc-group4
-    # set:
-    #   image.repository: "mosipdev/registration-processor-stage-group-4"
-    #   image.tag: "release-1.3.x"
+    set:
+      image.repository: "mosipqa/registration-processor-stage-group-4"
+      image.tag: "1.4.x"
     #   resources.limits.cpu: "500m"
     #   resources.limits.memory: "4000Mi"
     #   resources.requests.cpu: "500m"
@@ -764,11 +760,11 @@ apps:
   regproc-group5:
     namespace: regproc
     enabled: true
-    version: 1.3.1
+    version: 1.4.0-beta.1-develop
     chart: mosip/regproc-group5
-    # set:
-    #   image.repository: "mosipdev/registration-processor-stage-group-5"
-    #   image.tag: "release-1.3.x"
+    set:
+      image.repository: "mosipqa/registration-processor-stage-group-5"
+      image.tag: "1.4.x"
     #   resources.limits.cpu: "500m"
     #   resources.limits.memory: "4000Mi"
     #   resources.requests.cpu: "500m"
@@ -780,11 +776,11 @@ apps:
   regproc-group6:
     namespace: regproc
     enabled: true
-    version: 1.3.1
+    version: 1.4.0-beta.1-develop
     chart: mosip/regproc-group6
-    # set:
-    #   image.repository: "mosipdev/registration-processor-stage-group-6"
-    #   image.tag: "release-1.3.x"
+    set:
+      image.repository: "mosipqa/registration-processor-stage-group-6"
+      image.tag: "1.4.x"
     #   resources.limits.cpu: "500m"
     #   resources.limits.memory: "4000Mi"
     #   resources.requests.cpu: "500m"
@@ -796,11 +792,11 @@ apps:
   regproc-group7:
     namespace: regproc
     enabled: true
-    version: 1.3.1
+    version: 1.4.0-beta.1-develop
     chart: mosip/regproc-group7
-    # set:
-    #   image.repository: "mosipdev/registration-processor-stage-group-8"
-    #   image.tag: "release-1.3.x"
+    set:
+      image.repository: "mosipqa/registration-processor-stage-group-7"
+      image.tag: "1.4.x"
     #   resources.limits.cpu: "500m"
     #   resources.limits.memory: "4000Mi"
     #   resources.requests.cpu: "500m"
@@ -812,11 +808,11 @@ apps:
   regproc-trans:
     namespace: regproc
     enabled: true
-    version: 1.3.1
+    version: 1.4.0-beta.1-develop
     chart: mosip/regproc-trans
-    # set:
-    #   image.repository: "mosipdev/registration-processor-registration-transaction-service"
-    #   image.tag: "release-1.3.x"
+    set:
+      image.repository: "mosipqa/registration-processor-registration-transaction-service"
+      image.tag: "1.4.x"
     #   resources.limits.cpu: "500m"
     #   resources.limits.memory: "2500Mi"
     #   resources.requests.cpu: "100m"
@@ -828,48 +824,48 @@ apps:
   regproc-notifier:
     namespace: regproc
     enabled: true
-    version: 1.3.1
+    version: 1.4.0-beta.1-develop
     chart: mosip/regproc-notifier
-    # set:
+    set:
+      image.repository: "mosipqa/registration-processor-notification-service"
+      image.tag: "1.4.x"
     #   resources.limits.cpu: "500m"
     #   resources.limits.memory: "1500Mi"
     #   resources.requests.cpu: "500m"
     #   resources.requests.memory: "1500Mi"
     #   livenessProbe.periodSeconds: "30"
-    #   image.repository: "mosipdev/registration-processor-notification-service"
-    #   image.tag: "release-1.3.x"
     timeout: 1200
     priority: -6
 
   regproc-reprocess:
     namespace: regproc
     enabled: true
-    version: 1.3.1
+    version: 1.4.0-beta.1-develop
     chart: mosip/regproc-reprocess
-    # set:
+    set:
+      image.repository: "mosipqa/registration-processor-reprocessor"
+      image.tag: "1.4.x"
     #   resources.limits.cpu: "500m"
     #   resources.limits.memory: "2500Mi"
     #   resources.requests.cpu: "100m"
     #   resources.requests.memory: "1000Mi"
     #   livenessProbe.periodSeconds: "30"
-    #   image.repository: "mosipdev/registration-processor-reprocessor"
-    #   image.tag: "release-1.3.x"
     timeout: 1200
     priority: -6
 
   regproc-landingzone:
     namespace: regproc
     enabled: true
-    version: 1.3.1
+    version: 1.4.0-beta.1-develop
     chart: mosip/regproc-landingzone
-    # set:
+    set:
+      image.repository: "mosipqa/registration-processor-landing-zone"
+      image.tag: "1.4.x"
     #   resources.limits.cpu: "500m"
     #   resources.limits.memory: "4000Mi"
     #   resources.requests.cpu: "100m"
     #   resources.requests.memory: "1000Mi"
     #   livenessProbe.periodSeconds: "30"
-    #   image.repository: "mosipdev/registration-processor-landing-zone"
-    #   image.tag: "release-1.3.x"
     timeout: 1200
     priority: -6
 
@@ -1013,11 +1009,11 @@ apps:
   resident:
     namespace: resident
     enabled: true
-    version: 1.3.0
+    version: 1.3.3-develop
     chart: mosip/resident
     set:
-      # image.repository: "mosipdev/resident-service"
-      # image.tag: "release-1.3.x"
+      image.repository: "mosipqa/resident-service"
+      image.tag: "1.3.x"
       # resources.requests.cpu: "300m"
       # resources.requests.memory: "2000Mi"
       # startupProbe.failureThreshold: "60"
