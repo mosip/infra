@@ -235,9 +235,15 @@ partner-onboarder:
 
 ABIS is onboarded by the `abis-onboarder` app, and only its Job must finish before `partner-onboarder` starts. The Job completes even when the onboarding inside it fails, so always check the `abis` report.
 
-To retry a failed ABIS onboarding, delete its Job and upgrade the `abis-onboarder` release with its current values. A commit to `mosip-dsf.yaml` doesn't do this: `onboarding.modules[2].enabled` is already `true` there, so the release is unchanged and Helmsman skips it. The upgrade recreates the deleted Job.
+To retry a failed ABIS onboarding, refresh the ConfigMaps and Secrets copied into `onboarder`, delete its Job, and upgrade the `abis-onboarder` release with its current values. A commit to `mosip-dsf.yaml` doesn't do this: `onboarding.modules[2].enabled` is already `true` there, so the release is unchanged and Helmsman skips it. The upgrade recreates the deleted Job.
+
+The copies (`global`, `keycloak-env-vars`, `keycloak-host`, and the `s3`, `keycloak` and `keycloak-client-secrets` Secrets) are made by the setup hook when Helmsman installs the release; `helm upgrade` doesn't refresh them. If you corrected a source (for example the Keycloak client secret), run the hook again first, while no onboarder Job is running. It deletes and re-creates each copy from its source namespace.
 
 ```bash
+# From the Helmsman directory of your infra repository clone
+cd Helmsman
+WORKDIR=$PWD ./hooks/partner-onboarder-setup.sh
+
 kubectl delete job abis-onboarder-partner-onboarder-abis -n onboarder
 
 # Chart version installed for abis-onboarder (e.g. 1.3.1 or 12.0.1)
