@@ -1047,6 +1047,9 @@ apps:
   # store; uploads running in parallel can race on that insert and fail with
   # cert_thumbprint_unique (mosip/infra#317). After ABIS, the other onboarders find
   # them already there and run in parallel in partner-onboarder.
+  # The onboarder Job completes even when onboarding fails, so partner-onboarder also
+  # starts after a failed ABIS onboarding, and then runs as it did before this ordering.
+  # Check the abis report in MinIO (docs/ONBOARDING_GUIDE.md).
   abis-onboarder:
     namespace: onboarder
     enabled: true

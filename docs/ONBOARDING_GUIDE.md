@@ -178,7 +178,7 @@ After deleting the failed report jobs, you need to update the `mosip-dsf.yaml` f
 
 2. **Find the partner-onboarder app section:**
    - Search for `partner-onboarder:` in the file
-   - **ABIS is in its own app, `abis-onboarder:`**, which runs before `partner-onboarder` (see [mosip/infra#317](https://github.com/mosip/infra/issues/317)). To re-run ABIS, delete the job `abis-onboarder-partner-onboarder-abis` and set `onboarding.modules[2].enabled` in the `abis-onboarder` app. Keep abis disabled in `partner-onboarder`.
+   - **ABIS is in its own app, `abis-onboarder:`**, which runs before `partner-onboarder` (see [mosip/infra#317](https://github.com/mosip/infra/issues/317)). Keep abis disabled in `partner-onboarder`. To re-run ABIS, see [Re-running ABIS](#re-running-abis) below.
 
 3. **Update module enabled status based on report results:**
    - **For successful reports (PASSED)**: Set `enabled: false`
@@ -189,7 +189,7 @@ After deleting the failed report jobs, you need to update the `mosip-dsf.yaml` f
 If your MinIO reports show:
 - ✅ `ida` report: SUCCESS → Set `enabled: false`
 - ❌ `print` report: FAILED → Set `enabled: true`
-- ❌ `abis` report: FAILED → Set `enabled: true` in the `abis-onboarder` app
+- ❌ `abis` report: FAILED → Re-run it from the `abis-onboarder` app, see [Re-running ABIS](#re-running-abis)
 - ❌ `resident` report: FAILED → Set `enabled: true`
 
 ```yaml
@@ -230,6 +230,26 @@ partner-onboarder:
    - Detect the changes in the profile's `mosip-dsf.yaml`
    - Recreate the partner-onboarder job
    - Re-run onboarding only for the modules with `enabled: true`
+
+#### Re-running ABIS
+
+ABIS is onboarded by the `abis-onboarder` app, and only its Job must finish before `partner-onboarder` starts. The Job completes even when the onboarding inside it fails, so always check the `abis` report.
+
+To retry a failed ABIS onboarding, delete its Job and upgrade the `abis-onboarder` release with its current values. A commit to `mosip-dsf.yaml` doesn't do this: `onboarding.modules[2].enabled` is already `true` there, so the release is unchanged and Helmsman skips it. The upgrade recreates the deleted Job.
+
+```bash
+kubectl delete job abis-onboarder-partner-onboarder-abis -n onboarder
+
+# Chart version installed for abis-onboarder (e.g. 1.3.1 or 12.0.1)
+VERSION=$(helm list -n onboarder -f '^abis-onboarder$' -o json | jq -r '.[0].chart' | sed 's/^partner-onboarder-//')
+
+helm repo add mosip https://mosip.github.io/mosip-helm
+helm repo update mosip
+helm upgrade abis-onboarder mosip/partner-onboarder -n onboarder --version "$VERSION" \
+  --reuse-values --wait --wait-for-jobs --timeout 20m
+```
+
+Then check the `abis` report in MinIO again.
 
 **Alternative Option: Run Partner-Onboarder Without DSF**
 
