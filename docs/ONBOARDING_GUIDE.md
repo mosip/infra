@@ -178,6 +178,7 @@ After deleting the failed report jobs, you need to update the `mosip-dsf.yaml` f
 
 2. **Find the partner-onboarder app section:**
    - Search for `partner-onboarder:` in the file
+   - **ABIS is in its own app, `abis-onboarder:`**, which runs before `partner-onboarder` (see [mosip/infra#317](https://github.com/mosip/infra/issues/317)). To re-run ABIS, delete the job `abis-onboarder-partner-onboarder-abis` and set `onboarding.modules[2].enabled` in the `abis-onboarder` app. Keep abis disabled in `partner-onboarder`.
 
 3. **Update module enabled status based on report results:**
    - **For successful reports (PASSED)**: Set `enabled: false`
@@ -188,7 +189,7 @@ After deleting the failed report jobs, you need to update the `mosip-dsf.yaml` f
 If your MinIO reports show:
 - ✅ `ida` report: SUCCESS → Set `enabled: false`
 - ❌ `print` report: FAILED → Set `enabled: true`
-- ❌ `abis` report: FAILED → Set `enabled: true`
+- ❌ `abis` report: FAILED → Set `enabled: true` in the `abis-onboarder` app
 - ❌ `resident` report: FAILED → Set `enabled: true`
 
 ```yaml
@@ -210,7 +211,7 @@ partner-onboarder:
     onboarding.modules[1].name: "print"
     onboarding.modules[1].enabled: true       # FAILED - retry
     onboarding.modules[2].name: "abis"
-    onboarding.modules[2].enabled: true       # FAILED - retry
+    onboarding.modules[2].enabled: false      # abis runs in the abis-onboarder app
     onboarding.modules[3].name: "resident"
     onboarding.modules[3].enabled: true       # FAILED - retry
     onboarding.modules[4].name: "mobileid"

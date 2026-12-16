@@ -1,0 +1,10 @@
+# Values for the abis-onboarder app in mosip-platform-1.2.0.x (partner-onboarder chart 12.0.x).
+# That chart names each ConfigMap after its key here ("s3", "onboarder-namespace"), without the
+# release name, and the partner-onboarder release in the same namespace already creates them.
+# null removes the chart's defaults, so abis-onboarder doesn't clash with partner-onboarder.
+# Its own copies (s3-abis-onboarder, onboarder-namespace-abis-onboarder) are set in the DSF.
+# A "set" of null in the DSF doesn't work: Helmsman passes it as an empty string.
+onboarding:
+  configmaps:
+    s3: null
+    onboarder-namespace: null
