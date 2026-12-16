@@ -1031,6 +1031,71 @@ apps:
     timeout: 1200
     priority: -3
 
+  # ABIS is onboarded first, on its own. On a fresh install, the first partner
+  # certificate upload adds the keymanager ROOT and PMS certificates to the AUTH trust
+  # store; uploads running in parallel can race on that insert and fail with
+  # cert_thumbprint_unique (mosip/infra#317). After ABIS, the other onboarders find
+  # them already there and run in parallel in partner-onboarder.
+  # The onboarder Job completes even when onboarding fails, so partner-onboarder also
+  # starts after a failed ABIS onboarding, and then runs as it did before this ordering.
+  # Check the abis report in MinIO (docs/ONBOARDING_GUIDE.md).
+  abis-onboarder:
+    namespace: onboarder
+    enabled: true
+    version: 12.0.1
+    chart: mosip/partner-onboarder
+    valuesFile: "$WORKDIR/utils/abis-onboarder-values.yaml"
+    set:
+      # image.repository: "mosipqa/partner-onboarder"
+      # image.tag: "develop"
+      # onboarding.configmaps.onboarding.enable_insecure: "false"
+      # onboarding.variables.push_reports_to_s3: "true" 
+      #onboarding.secrets.s3.s3-user-secret: "password"
+      # onboarding.volumes.reports.nfs.server: "<nfs_server>"
+      # # provide NFS directory to store reports from NFS server (e.g. /srv/nfs/${env_name}/onboarder/), make sure permission is 777 for the folder: " nfs_path
+      # onboarding.volumes.reports.nfs.path: "<nfs_path>"
+      # Chart 12.0.x names its ConfigMaps "s3" and "onboarder-namespace" without the release
+      # name, and partner-onboarder already creates them. abis-onboarder-values.yaml removes
+      # those here, and these differently named copies are used instead; the onboarder only
+      # reads the keys inside them.
+      onboarding.configmaps.s3-abis-onboarder.s3-host: "http://minio.minio:9000" 
+      onboarding.configmaps.s3-abis-onboarder.s3-user-key: "admin" 
+      onboarding.configmaps.s3-abis-onboarder.s3-region: ""
+      onboarding.configmaps.s3-abis-onboarder.s3-bucket-name: "onboarder"
+      onboarding.configmaps.onboarder-namespace-abis-onboarder.ns_mimoto: "mimoto"
+      onboarding.configmaps.onboarder-namespace-abis-onboarder.ns_esignet: "esignet"
+      extraEnvVarsCM[0]: "global"
+      extraEnvVarsCM[1]: "keycloak-env-vars"
+      extraEnvVarsCM[2]: "keycloak-host"
+      onboarding.modules[0].name: "ida"
+      onboarding.modules[0].enabled: false
+      onboarding.modules[1].name: "print"
+      onboarding.modules[1].enabled: false
+      onboarding.modules[2].name: "abis"
+      onboarding.modules[2].enabled: true
+      onboarding.modules[3].name: "resident"
+      onboarding.modules[3].enabled: false
+      onboarding.modules[4].name: "mobileid"
+      onboarding.modules[4].enabled: false
+      onboarding.modules[5].name: "digitalcard"
+      onboarding.modules[5].enabled: false
+      onboarding.modules[6].name: "esignet"
+      onboarding.modules[6].enabled: false
+      onboarding.modules[7].name: "demo-oidc"
+      onboarding.modules[7].enabled: false
+      onboarding.modules[8].name: "resident-oidc"
+      onboarding.modules[8].enabled: false
+      onboarding.modules[9].name: "mimoto-keybinding"
+      onboarding.modules[9].enabled: false
+    wait: true
+    # Wait until the ABIS Job has finished: --wait alone doesn't wait for Jobs.
+    helmFlags:
+      - --wait-for-jobs
+    timeout: 1200
+    priority: -2
+    hooks:
+      preInstall: "$WORKDIR/hooks/partner-onboarder-setup.sh"
+
   partner-onboarder:
     namespace: onboarder
     enabled: true
@@ -1057,7 +1122,7 @@ apps:
       onboarding.modules[1].name: "print"
       onboarding.modules[1].enabled: true
       onboarding.modules[2].name: "abis"
-      onboarding.modules[2].enabled: true
+      onboarding.modules[2].enabled: false   # abis runs in abis-onboarder
       onboarding.modules[3].name: "resident"
       onboarding.modules[3].enabled: true
       onboarding.modules[4].name: "mobileid"
@@ -1072,9 +1137,8 @@ apps:
       onboarding.modules[8].enabled: false
       onboarding.modules[9].name: "mimoto-keybinding"
       onboarding.modules[9].enabled: false
-    wait: true
     timeout: 1200
-    priority: -2
+    priority: -1   # after abis-onboarder
     hooks:
       preInstall: "$WORKDIR/hooks/partner-onboarder-setup.sh"
   
