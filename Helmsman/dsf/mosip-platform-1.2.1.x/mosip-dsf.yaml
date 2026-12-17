@@ -552,7 +552,7 @@ apps:
   pms-partner:
     namespace: pms
     enabled: true
-    version: 1.3.0
+    version: 12.2.4
     chart: mosip/pms-partner
     set:
       # image.repository: "mosipid/partner-management-service"
@@ -564,7 +564,7 @@ apps:
   pms-policy:
     namespace: pms
     enabled: true
-    version: 1.3.0
+    version: 12.2.4
     chart: mosip/pms-policy
     set:
       # image.repository: "mosipid/policy-management-service"
