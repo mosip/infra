@@ -6,19 +6,19 @@
 cloud_provider = "aws"
 
 # Environment name
-jumpserver_name = "<jumpserver_name>"
+jumpserver_name = "qadraft2"
 
 # Email-ID for SSL certificate notifications
-mosip_email_id = "<mosip_email_id>"
+mosip_email_id = "ivan.meneges@technoforte.co.in"
 
 # SSH key name for AWS instances
-ssh_key_name = "<ssh_key_name>"
+ssh_key_name = "mosip-aws"
 
 # AWS region
 aws_provider_region = "ap-south-1"
 
 # Jump server instance type
-jumpserver_instance_type = "t3.medium"
+jumpserver_instance_type = "m6a.2xlarge"
 
 # Jump server AMI ID (required)
 jumpserver_ami_id = "ami-0ad21ae1d0696ad58"
