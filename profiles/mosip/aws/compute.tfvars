@@ -14,8 +14,8 @@ specific_availability_zones = []
 #                         after, so api.<domain> and the public subdomains
 #                         point to the new IP.
 #   Keep the AMI's CPU architecture (x86: t3a / m6a / m7a).
-k8s_instance_type   = "t3a.2xlarge"
-nginx_instance_type = "t3a.2xlarge"
+k8s_instance_type   = "m6a.2xlarge"
+nginx_instance_type = "m6a.2xlarge"
 
 nginx_node_root_volume_size   = 24
 k8s_instance_root_volume_size = 64
@@ -34,7 +34,7 @@ k8s_instance_root_volume_size = 64
 # No template adds taints, so every node also runs workloads.
 k8s_control_plane_node_count = 3
 k8s_etcd_node_count          = 3
-k8s_worker_node_count        = 1
+k8s_worker_node_count        = 2
 
 # nginx gets the certbot Route53 instance profile from the iam component.
 # Set false when profile.yml uses another TLS mode (byo, http01, dns01 with
