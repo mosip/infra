@@ -31,6 +31,52 @@
     - tls_mode == 'http01'
     - not tls_existing_cert.stat.exists
 
+# certbot.timer renews the certificate about 30 days before it expires, but
+# nginx keeps serving the old one until it reloads. A deploy hook in
+# renewal-hooks/deploy/ runs after every successful renewal of any
+# certificate on the host, including ones issued before this file existed
+# (unlike --deploy-hook on certonly, which only reaches new certificates).
+# http01 doesn't need it: its pre/post hooks stop and start nginx. See
+# mosip/infra#613.
+- name: Reload nginx after DNS-01 renewals
+  become: true
+  when: tls_mode == 'dns01'
+  block:
+    # Already there when this run issued the certificate; covers a host whose
+    # certificate was put in place another way.
+    - name: Install certbot
+      ansible.builtin.apt:
+        name: [certbot]
+        state: present
+
+    # certbot creates renewal-hooks/ on its first run, so it may not exist yet.
+    - name: Create the certbot deploy hook directory
+      ansible.builtin.file:
+        path: /etc/letsencrypt/renewal-hooks/deploy
+        state: directory
+        owner: root
+        group: root
+        mode: "0755"
+
+    - name: Install the certbot deploy hook that reloads nginx
+      ansible.builtin.copy:
+        dest: /etc/letsencrypt/renewal-hooks/deploy/reload-nginx.sh
+        owner: root
+        group: root
+        mode: "0755"
+        content: |
+          #!/bin/sh
+          # Installed by the infra Ansible tls role (mosip/infra#613).
+          # certbot runs this after it renews a certificate; nginx serves
+          # the new certificate only after a reload.
+          systemctl reload nginx
+
+    - name: Enable certbot automatic renewal
+      ansible.builtin.systemd:
+        name: certbot.timer
+        enabled: true
+        state: started
+
 # byo always re-copies, so rotating a certificate is just re-running nginx.
 - name: Install bring-your-own certificate
   ansible.builtin.include_tasks: byo.yml
