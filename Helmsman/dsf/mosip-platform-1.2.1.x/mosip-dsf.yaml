@@ -1052,7 +1052,7 @@ apps:
   # Check the abis report in MinIO (docs/ONBOARDING_GUIDE.md).
   abis-onboarder:
     namespace: onboarder
-    enabled: true
+    enabled: false
     version: 1.3.1
     chart: mosip/partner-onboarder
     set:
@@ -1082,7 +1082,7 @@ apps:
       onboarding.modules[1].name: "print"
       onboarding.modules[1].enabled: false
       onboarding.modules[2].name: "abis"
-      onboarding.modules[2].enabled: true
+      onboarding.modules[2].enabled: false
       onboarding.modules[3].name: "resident"
       onboarding.modules[3].enabled: false
       onboarding.modules[4].name: "mobileid"
@@ -1136,15 +1136,15 @@ apps:
       onboarding.modules[0].name: "ida"
       onboarding.modules[0].enabled: true
       onboarding.modules[1].name: "print"
-      onboarding.modules[1].enabled: true
+      onboarding.modules[1].enabled: false
       onboarding.modules[2].name: "abis"
       onboarding.modules[2].enabled: false   # abis runs in abis-onboarder
       onboarding.modules[3].name: "resident"
-      onboarding.modules[3].enabled: true
+      onboarding.modules[3].enabled: false
       onboarding.modules[4].name: "mobileid"
-      onboarding.modules[4].enabled: true
+      onboarding.modules[4].enabled: false
       onboarding.modules[5].name: "digitalcard"
-      onboarding.modules[5].enabled: true
+      onboarding.modules[5].enabled: false
       onboarding.modules[6].name: "esignet"
       onboarding.modules[6].enabled: false
       onboarding.modules[7].name: "demo-oidc"
