@@ -181,3 +181,23 @@ apps:
     hooks:
       preInstall: "$WORKDIR/hooks/uitestrig-setup.sh"
       postInstall: "$WORKDIR/hooks/trigger-test-jobs.sh"
+
+  # Registration Client UI automation (registration-client: registration/registration-test), as its
+  # own release of the uitestrig chart next to the uitestrig release. Off by default: needs uitestrig
+  # chart 0.0.1-develop or later and the mosipqa/registration-test image (see
+  # utils/registration-ui-values.yaml). Optional: secret registration-ui-secrets in namespace
+  # uitestrig with key setup.admin.password (the globaladmin password).
+  registration-ui:
+    namespace: uitestrig
+    enabled: false
+    version: 0.0.1-develop
+    chart: mosip/uitestrig
+    valuesFile: "$WORKDIR/utils/registration-ui-values.yaml"
+    set:
+      crontime: "0 3 * * *"
+      uitestrig.configmaps.registration-ui.db-server: "api-internal.${domain_name}"
+      uitestrig.configmaps.registration-ui.db-port: "${db_port}"
+    # Before uitestrig (-1), so its postInstall trigger-test-jobs.sh also runs this CronJob.
+    priority: -2
+    hooks:
+      preInstall: "$WORKDIR/hooks/uitestrig-setup.sh"
