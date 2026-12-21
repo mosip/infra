@@ -197,6 +197,11 @@ apps:
       crontime: "0 3 * * *"
       uitestrig.configmaps.registration-ui.db-server: "api-internal.${domain_name}"
       uitestrig.configmaps.registration-ui.db-port: "${db_port}"
+      uitestrig.configmaps.registration-ui.s3-host: "http://minio.minio:9000"
+      uitestrig.configmaps.registration-ui.s3-user-key: "admin"
+      uitestrig.configmaps.registration-ui.s3-region: ""
+      uitestrig.configmaps.registration-ui.push-reports-to-s3: "yes"
+      uitestrig.configmaps.registration-ui.s3-account: "uitestrig"
     # Before uitestrig (-1), so its postInstall trigger-test-jobs.sh also runs this CronJob.
     priority: -2
     hooks:

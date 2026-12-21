@@ -47,7 +47,7 @@ modules:
       - name: setup.mds.partnerId
         value: "regclient_device_registration_ui"
       ## Hosts from the global configmap; DB server and port from this release's configmap
-      ## (set by testrigs-dsf.yaml). Keys with a dot are written into the suite's
+      ## registration-ui. Keys with a dot are written into the suite's
       ## config.properties by its entrypoint.
       - name: API_INTERNAL_HOST
         valueFrom:
@@ -86,18 +86,11 @@ modules:
       - registration-ui-secrets
 
 uitestrig:
-  ## Only this release's configmap; s3, db, uitestrig and scripts belong to the uitestrig release.
+  ## s3, db, uitestrig and scripts belong to the uitestrig release. This release's own configmap,
+  ## registration-ui (db-server, db-port and the s3 settings), is set by testrigs-dsf.yaml.
   configmaps:
     s3: null
     db: null
     uitestrig: null
     scripts: null
-    registration-ui:
-      db-server: 'api-internal.sandbox.xyz.net'
-      db-port: '5432'
-      s3-host: 'http://minio.minio:9000'
-      s3-user-key: 'admin'
-      s3-region: ''
-      push-reports-to-s3: 'yes'
-      s3-account: 'uitestrig'
   volumes: null
