@@ -370,7 +370,7 @@ jobs:
           sudo add-apt-repository --yes --update ppa:ansible/ansible
           sudo apt-get install -y ansible python3-yaml jq python3-dnspython python3-boto3
           ansible --version
-          ansible-galaxy collection install -r ansible/requirements.yml
+          .github/scripts/install-ansible-collections.sh ansible/requirements.yml
 
       - name: Write SSH private key
         env:

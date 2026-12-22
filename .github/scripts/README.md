@@ -20,6 +20,7 @@ These scripts handle complex operations that would otherwise make workflow files
 | `rancher-grant-cluster-access.sh` | Grant team access to an imported cluster | terraform.yml (configure) | Active |
 | `rancher-fetch-kubeconfig.sh` | Fetch kubeconfig from Rancher | terraform.yml (configure) | Active |
 | `wg-env.sh` | WireGuard peer onboarding | wg-onboard.yml | Active |
+| `install-ansible-collections.sh` | Install `ansible/requirements.yml` collections with `--no-cache` and up to 3 retries (Galaxy hiccups) | terraform.yml (configure), infra-checks.yml | Active |
 | `test-state-locking.sh`, `test-cleanup-state-locking.sh` | Tests for the state-locking scripts | Manual testing | Active |
 
 ## Core Scripts
