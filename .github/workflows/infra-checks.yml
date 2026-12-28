@@ -66,10 +66,14 @@ jobs:
         with:
           python-version: '3.12'
 
-      - name: Install ansible-core + collections
+      # The full "ansible" package from PyPI bundles the collections in
+      # ansible/requirements.yml, so this job doesn't depend on
+      # galaxy.ansible.com (which returned 503 for hours on 2026-12-28).
+      - name: Install ansible + collections
         run: |
-          pip install ansible-core pyyaml
-          ansible-galaxy collection install -r ansible/requirements.yml
+          pip install ansible pyyaml
+          # for the log; the syntax check below fails if a module is missing
+          for c in community.general ansible.posix amazon.aws; do ansible-galaxy collection list "$c"; done
 
       - name: Inventory generator + dns role unit tests
         run: |
