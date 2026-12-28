@@ -93,6 +93,32 @@
     create: true
   when: nginx_type == "observability"
 
+# The k8s-infra nginx TLS policy (mosip/infra#605) uses the post-quantum
+# groups SecP384r1MLKEM1024 and X25519MLKEM768, which need OpenSSL 3.5 or
+# later: Ubuntu 26.04. On older OpenSSL install.sh falls back to secp384r1
+# without ML-KEM, so stop here instead (mosip / esignet).
+- name: Read the OpenSSL version (mosip / esignet)
+  ansible.builtin.command:
+    cmd: openssl version
+  register: nginx_openssl_version
+  changed_when: false
+  when: nginx_type in ["mosip", "esignet"]
+
+- name: Require Ubuntu 26.04 or later with OpenSSL 3.5 or later (mosip / esignet)
+  ansible.builtin.assert:
+    that:
+      - ansible_distribution == "Ubuntu"
+      - ansible_distribution_version is version("26.04", ">=")
+      - nginx_openssl_version.stdout.split()[1] | regex_replace('[^0-9.].*$', '') is version("3.5", ">=")
+    fail_msg: >-
+      The nginx TLS policy (mosip/infra#605) needs Ubuntu 26.04 or later with
+      OpenSSL 3.5 or later for post-quantum key exchange. This host runs
+      {{ ansible_distribution }} {{ ansible_distribution_version }} with
+      {{ nginx_openssl_version.stdout }}. Use an Ubuntu 26.04 image for the
+      nginx node (nginx_ami in common.tfvars).
+    quiet: true
+  when: nginx_type in ["mosip", "esignet"]
+
 - name: Clone k8s-infra repository
   ansible.builtin.git:
     repo: "{{ k8s_infra_repo_url }}"
@@ -221,3 +247,83 @@
   register: nginx_test
   changed_when: false
   failed_when: nginx_test.rc != 0
+
+# TLS policy checks (mosip/infra#605), against the internal listener with the
+# host's own OpenSSL 3.5 client. Each entry is one simulated client: what it
+# offers and whether nginx must accept it. Runs after any reload above.
+- name: Apply pending nginx reloads before the TLS checks
+  ansible.builtin.meta: flush_handlers
+
+- name: Check the nginx TLS policy (mosip / esignet)
+  when: nginx_type in ["mosip", "esignet"]
+  block:
+    - name: Require the post-quantum key exchange groups in nginx.conf
+      become: true
+      ansible.builtin.command:
+        cmd: grep -E '^\s*ssl_ecdh_curve\s+SecP384r1MLKEM1024/' /etc/nginx/nginx.conf
+      changed_when: false
+      register: nginx_tls_groups_line
+      failed_when: nginx_tls_groups_line.rc != 0
+
+    # Accepted: "New, TLSv1.3, Cipher is TLS_AES_256_GCM_SHA384" (AES-256 is
+    # always chosen, even when the client lists AES-128 first), the chain
+    # verifies, and where `group` is set, "Negotiated TLS1.3 group: <group>".
+    # OpenSSL 3.5 prints no group name for classical groups, so the Java case
+    # only checks that it connects (secp384r1 is the only one it shares).
+    # Refused: "New, (NONE), Cipher is (NONE)" and the alert nginx sent
+    # (40 handshake failure for the groups, 70 protocol version for TLS 1.2).
+    # Requiring the alert means a connection that never reached nginx (empty
+    # output) fails instead of passing as a refusal.
+    - name: Connect with each test client
+      ansible.builtin.shell:
+        cmd: >-
+          openssl s_client -connect {{ nginx_internal_ip_value }}:443
+          -servername api-internal.{{ cluster_env_domain }}
+          {{ item.args }} </dev/null 2>&1
+          | grep -E '^New, |Negotiated TLS1.3 group|Verify return code|alert' || true
+        executable: /bin/bash
+      loop:
+        - { name: "SecP384r1MLKEM1024 only", args: "-tls1_3 -groups SecP384r1MLKEM1024", accept: true, group: "SecP384r1MLKEM1024" }
+        - { name: "X25519MLKEM768 key share first", args: "-tls1_3 -groups X25519MLKEM768:SecP384r1MLKEM1024", accept: true, group: "SecP384r1MLKEM1024" }
+        - { name: "X25519MLKEM768 only (current browsers)", args: "-tls1_3 -groups X25519MLKEM768", accept: true, group: "X25519MLKEM768" }
+        - { name: "Java 21 default groups", args: "-tls1_3 -groups X25519:prime256v1:secp384r1", accept: true, group: "" }
+        - { name: "AES-128 listed first", args: "-tls1_3 -ciphersuites TLS_AES_128_GCM_SHA256:TLS_AES_256_GCM_SHA384", accept: true, group: "" }
+        - { name: "X25519 only", args: "-tls1_3 -groups X25519", accept: false, group: "" }
+        - { name: "prime256v1 only", args: "-tls1_3 -groups prime256v1", accept: false, group: "" }
+        - { name: "TLS 1.2", args: "-tls1_2", accept: false, group: "" }
+      loop_control:
+        label: "{{ item.name }}"
+      register: nginx_tls_check
+      changed_when: false
+      failed_when: >-
+        (item.accept and not (
+          nginx_tls_check.stdout is search('(?m)^New, TLSv1\\.3, Cipher is TLS_AES_256_GCM_SHA384')
+          and 'Verify return code: 0' in nginx_tls_check.stdout
+          and (item.group | length == 0 or ('Negotiated TLS1.3 group: ' ~ item.group) in nginx_tls_check.stdout)))
+        or (not item.accept and not (
+          nginx_tls_check.stdout is search('(?m)^New, \\(NONE\\), Cipher is \\(NONE\\)')
+          and nginx_tls_check.stdout is search('SSL alert number (40|70)\\b')))
+
+    - name: Read the certificate chain nginx serves
+      ansible.builtin.shell:
+        cmd: >-
+          set -o pipefail;
+          openssl s_client -connect {{ nginx_internal_ip_value }}:443
+          -servername api-internal.{{ cluster_env_domain }} -showcerts </dev/null 2>/dev/null
+          | grep -E '^ *([0-9]+ )?[sia]:'
+        executable: /bin/bash
+      register: nginx_tls_chain
+      changed_when: false
+
+    - name: Require an all-ECDSA P-384 chain
+      ansible.builtin.assert:
+        that:
+          # OpenSSL 3.5 prints each certificate's key as "a:PKEY: EC, (secp384r1); sigalg: ecdsa-with-SHA384"
+          - nginx_tls_chain.stdout_lines | select('search', 'a:PKEY:') | list | length >= 2
+          - nginx_tls_chain.stdout_lines | select('search', 'a:PKEY:') | reject('search', 'secp384r1') | list | length == 0
+          - tls_preferred_chain | default('ISRG Root X2') | length == 0 or nginx_tls_chain.stdout is search(tls_preferred_chain | default('ISRG Root X2'))
+        fail_msg: >-
+          The chain nginx serves is not all ECDSA P-384
+          {{- ' to ' ~ tls_preferred_chain if tls_preferred_chain | default('ISRG Root X2') | length > 0 else '' }}:
+          {{ nginx_tls_chain.stdout_lines | join(' | ') }}
+        quiet: true

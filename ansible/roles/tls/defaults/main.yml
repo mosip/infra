@@ -29,7 +29,27 @@ dns01_plugin_package: "{{ 'python3-certbot-dns-' ~ dns01_provider if dns01_plugi
 # component) grants access. For route53 outside AWS, point this at an AWS
 # shared-credentials file and it's installed as /root/.aws/credentials.
 dns01_credentials_file: ""
+# Seconds to wait for the challenge record to propagate. Not passed for
+# route53: its plugin waits until Route 53 reports the change as applied,
+# certbot 2.x ignores the flag and certbot 4.0 (Ubuntu 26.04) rejects it.
 dns01_propagation_seconds: 60
+
+# ---- certificate policy (mosip/infra#605) ----
+# The nginx TLS policy in k8s-infra (TLS 1.3 only, post-quantum hybrid key
+# exchange, Ubuntu 26.04 / OpenSSL 3.5) needs an ECDSA P-384 certificate on
+# the all-ECDSA ISRG Root X2 chain. dns01 and http01 always request
+# --key-type ecdsa --elliptic-curve secp384r1, and certbot saves both in the
+# renewal config, so renewals keep them. Every mode fails when the installed
+# certificate isn't ECDSA P-384, byo included.
+#
+# Let's Encrypt's default chain ends at ISRG Root X1, which is RSA. Only
+# clients whose trust store was updated after about 2022 trust ISRG Root X2.
+# If a client you need doesn't, set "" for the default chain (the key stays
+# ECDSA P-384).
+tls_preferred_chain: "ISRG Root X2"
+tls_certbot_key_args: >-
+  --key-type ecdsa --elliptic-curve secp384r1
+  {{ ('--preferred-chain "' ~ tls_preferred_chain ~ '"') if tls_preferred_chain | length > 0 else '' }}
 
 # ---- byo ----
 # Controller-side paths. fullchain = leaf cert followed by intermediates.

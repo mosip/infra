@@ -180,17 +180,29 @@
   changed_when: false
   when: ansible_os_family == "Debian"
 
+# apt-key is removed in Ubuntu 26.04 (the nginx node's OS, mosip/infra#605),
+# so the key goes into its own keyring, used only for this repository.
+- name: Create the APT keyring directory
+  become: true
+  ansible.builtin.file:
+    path: /etc/apt/keyrings
+    state: directory
+    mode: "0755"
+  when: ansible_os_family == "Debian"
+
 - name: Add PostgreSQL signing key
   become: true
-  ansible.builtin.apt_key:
+  ansible.builtin.get_url:
     url: https://www.postgresql.org/media/keys/ACCC4CF8.asc
-    state: present
+    dest: /etc/apt/keyrings/postgresql.asc
+    mode: "0644"
   when: ansible_os_family == "Debian"
 
 - name: Add PostgreSQL APT repository
   become: true
   ansible.builtin.apt_repository:
-    repo: "deb http://apt.postgresql.org/pub/repos/apt {{ ubuntu_codename.stdout }}-pgdg main"
+    repo: "deb [signed-by=/etc/apt/keyrings/postgresql.asc] https://apt.postgresql.org/pub/repos/apt {{ ubuntu_codename.stdout }}-pgdg main"
+    filename: pgdg
     state: present
   when: ansible_os_family == "Debian"
 

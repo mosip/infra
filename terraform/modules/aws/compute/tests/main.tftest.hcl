@@ -348,3 +348,22 @@ run "instance_type_rejects_node_that_does_not_exist" {
 
   expect_failures = [terraform_data.instance_type_check]
 }
+
+# nginx_ami (mosip/infra#605): the nginx node gets its own AMI (Ubuntu 26.04
+# for OpenSSL 3.5); the cluster nodes keep ami.
+run "nginx_ami_overrides_only_nginx" {
+  command = plan
+
+  variables {
+    nginx_ami = "ami-0e3c0368ae603fc18"
+  }
+
+  assert {
+    condition     = aws_instance.nginx.ami == "ami-0e3c0368ae603fc18"
+    error_message = "nginx instance should use nginx_ami"
+  }
+  assert {
+    condition     = alltrue([for n in aws_instance.k8s_cluster : n.ami == "ami-0ad21ae1d0696ad58"])
+    error_message = "cluster nodes should keep ami"
+  }
+}

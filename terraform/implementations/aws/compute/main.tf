@@ -118,6 +118,7 @@ module "compute" {
 
   cluster_name                  = var.cluster_name
   ami                           = var.ami
+  nginx_ami                     = var.nginx_ami
   ssh_key_name                  = var.ssh_key_name
   nginx_instance_type           = var.nginx_instance_type
   k8s_instance_type             = var.k8s_instance_type

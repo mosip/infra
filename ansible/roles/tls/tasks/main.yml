@@ -91,3 +91,28 @@
     - "{{ tls_live_dir }}/privkey.pem"
   register: tls_files
   failed_when: not tls_files.stat.exists
+
+# The nginx TLS policy (mosip/infra#605) needs an ECDSA P-384 certificate.
+# A certificate issued before this role requested P-384 (or a byo one with
+# another key) fails here: issue it again, or replace tls_cert_file.
+- name: Read the certificate key
+  become: true
+  ansible.builtin.command:
+    cmd: openssl x509 -in {{ tls_live_dir }}/fullchain.pem -noout -text
+  register: tls_cert_text
+  changed_when: false
+
+- name: Require an ECDSA P-384 certificate
+  ansible.builtin.assert:
+    that:
+      # Match the key's own lines, not the whole text: a subject or SAN
+      # containing "secp384r1" must not pass.
+      - "tls_cert_text.stdout is search('(?m)^\\s*Public Key Algorithm: id-ecPublicKey\\s*$')"
+      - "tls_cert_text.stdout is search('(?m)^\\s*ASN1 OID: secp384r1\\s*$')"
+    fail_msg: >-
+      The certificate in {{ tls_live_dir }} is not ECDSA P-384
+      ({{ tls_cert_text.stdout_lines | select('search', 'Public Key Algorithm|Public-Key|ASN1 OID') | map('trim') | join('; ') }}).
+      The nginx TLS policy needs one (mosip/infra#605). For dns01 / http01,
+      delete it (certbot delete --cert-name {{ cluster_env_domain }}) and run
+      again; for byo, provide an ECDSA P-384 certificate.
+    quiet: true

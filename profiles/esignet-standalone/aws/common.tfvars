@@ -27,8 +27,18 @@ aws_provider_region = "ap-south-1"
 zone_id = "<route53_zone_id>"
 
 ## UBUNTU 24.04
-# The Amazon Machine Image ID for the instances
+# The Amazon Machine Image ID for the cluster nodes
 ami = "ami-0ad21ae1d0696ad58"
+
+## UBUNTU 26.04 (ap-south-1)
+# The nginx node's AMI. The nginx TLS policy (TLS 1.3 only, post-quantum
+# hybrid key exchange, mosip/infra#605) needs OpenSSL 3.5, which Ubuntu 26.04
+# ships; the nginx playbook stops on an older release. Empty = ami above.
+# AMI IDs differ per region; find the current one with:
+#   aws ssm get-parameter --region <region> --query Parameter.Value --output text \
+#     --name /aws/service/canonical/ubuntu/server/26.04/stable/current/amd64/hvm/ebs-gp3/ami-id
+# Changing it on an existing environment replaces the nginx instance.
+nginx_ami = "ami-0e3c0368ae603fc18"
 
 # VPC Configuration - Existing VPC to use (discovered by Name tag)
 vpc_name = "<vpc-name>"

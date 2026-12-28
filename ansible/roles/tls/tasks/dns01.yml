@@ -60,7 +60,7 @@
   ansible.builtin.set_fact:
     tls_dns01_args: >-
       --authenticator dns-{{ dns01_provider }}
-      --dns-{{ dns01_provider }}-propagation-seconds {{ dns01_propagation_seconds }}
+      {{ ('--dns-' ~ dns01_provider ~ '-propagation-seconds ' ~ dns01_propagation_seconds) if dns01_provider != 'route53' else '' }}
       {{ ('--dns-' ~ dns01_provider ~ '-credentials ' ~ tls_dns01_credentials_path) if dns01_provider != 'route53' else '' }}
 
 - name: Request wildcard certificate via DNS-01 ({{ dns01_provider }})
@@ -68,6 +68,7 @@
   ansible.builtin.command:
     cmd: >-
       certbot certonly {{ tls_dns01_args }}
+      {{ tls_certbot_key_args }}
       --cert-name {{ cluster_env_domain }}
       -d *.{{ cluster_env_domain }} -d {{ cluster_env_domain }}
       --non-interactive --agree-tos --email {{ certbot_email }}

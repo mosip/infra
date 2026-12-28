@@ -14,7 +14,7 @@ terraform {
 # component, which runs first — same as the legacy monolith, which set it at
 # creation too.
 resource "aws_instance" "nginx" {
-  ami                         = var.ami
+  ami                         = var.nginx_ami != "" ? var.nginx_ami : var.ami
   instance_type               = var.nginx_instance_type
   associate_public_ip_address = true
   key_name                    = var.ssh_key_name

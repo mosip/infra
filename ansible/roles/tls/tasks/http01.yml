@@ -25,6 +25,7 @@
   ansible.builtin.command:
     cmd: >-
       certbot certonly --standalone
+      {{ tls_certbot_key_args }}
       --cert-name {{ cluster_env_domain }}
       {{ tls_http01_domains | map('regex_replace', '^', '-d ') | join(' ') }}
       --non-interactive --agree-tos --email {{ certbot_email }}

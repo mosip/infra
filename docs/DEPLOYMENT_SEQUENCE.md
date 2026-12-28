@@ -142,10 +142,12 @@ python3 ansible/inventory/generate.py --profile profiles/mosip \
 ansible-playbook -i inventory.yml ansible/site.yml
 ```
 
-Requirements: Ansible ≥ 2.15 with PyYAML, Ubuntu 24.04 on the VMs, the DNS
+Requirements: Ansible ≥ 2.15 with PyYAML, Ubuntu 24.04 on the cluster nodes
+and Ubuntu 26.04 on the nginx VM (OpenSSL 3.5, for the TLS policy), the DNS
 records in place (step 5), and one of:
 
-- `tls_mode: byo` + `tls_cert_file` / `tls_key_file` (national CA, purchased cert)
+- `tls_mode: byo` + `tls_cert_file` / `tls_key_file` (national CA, purchased
+  cert; must be ECDSA P-384)
 - `tls_mode: http01` (public port 80, no wildcard, public names only)
 - `tls_mode: dns01` + `dns01_provider` + `dns01_credentials_file`
   (any certbot DNS plugin; GoDaddy needs `dns01_plugin_install: pip`)

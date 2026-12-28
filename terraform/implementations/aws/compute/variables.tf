@@ -13,6 +13,11 @@ variable "specific_availability_zones" {
 }
 
 variable "ami" { type = string }
+variable "nginx_ami" {
+  description = "nginx node AMI (Ubuntu 26.04 for the TLS policy, mosip/infra#605). Empty = ami."
+  type        = string
+  default     = ""
+}
 variable "ssh_key_name" { type = string }
 variable "nginx_instance_type" { type = string }
 variable "k8s_instance_type" { type = string }

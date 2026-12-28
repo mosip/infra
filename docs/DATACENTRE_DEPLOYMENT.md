@@ -37,7 +37,12 @@ profile needs just nginx + one control-plane node.
 
 Every VM must have:
 
-- **Ubuntu 24.04.**
+- **Ubuntu 24.04** on the cluster nodes, and **Ubuntu 26.04** on the nginx
+  VM of the `mosip` and `esignet-standalone` profiles. The nginx TLS policy
+  (TLS 1.3 only, post-quantum hybrid key exchange,
+  [mosip/infra#605](https://github.com/mosip/infra/issues/605)) needs OpenSSL
+  3.5 or later, which Ubuntu 26.04 ships. The nginx playbook stops on an older
+  release.
 - A user named **`ubuntu`** with passwordless `sudo`, reachable over SSH with
   a key. The roles use `/home/ubuntu` and `become_user: ubuntu`.
 - **Outbound internet** (HTTPS) to Ubuntu mirrors, `get.rke2.io`,
@@ -127,6 +132,27 @@ certbot_email: ops@example.org
 
 The credentials file is the plugin's own `.ini` format (see the plugin's
 docs). For `route53` outside AWS, point it at an AWS shared-credentials file.
+
+Whatever the mode, the certificate must be **ECDSA P-384**: the nginx TLS
+policy is built for it, and the `tls` role stops when the installed
+certificate has another key. `dns01` and `http01` request it with
+`--key-type ecdsa --elliptic-curve secp384r1 --preferred-chain "ISRG Root X2"`.
+For `byo`, ask your CA for an ECDSA P-384 certificate.
+
+`tls_preferred_chain` (default `ISRG Root X2`) gives an all-ECDSA chain.
+Only clients whose trust store was updated after about 2022 trust ISRG Root
+X2. If a client you need doesn't, set `tls_preferred_chain: ""` for Let's
+Encrypt's default chain to ISRG Root X1; the key stays ECDSA P-384.
+
+After nginx is installed, the playbook checks the policy against the nginx
+internal listener:
+- `SecP384r1MLKEM1024` is negotiated, even when the client sends a key share
+  for `X25519MLKEM768` first.
+- `X25519MLKEM768` alone, as current browsers offer it, and the Java 21
+  default groups still connect.
+- `TLS_AES_256_GCM_SHA384` is chosen.
+- `X25519` alone, `prime256v1` alone and TLS 1.2 are refused.
+- The chain is all ECDSA P-384 and ends at `tls_preferred_chain`.
 
 ## 4. Write the hosts file
 
@@ -255,7 +281,10 @@ the cluster (WireGuard or a self-hosted runner in the data centre).
 | Preflight: `Data disk(s) not found` | `lsblk` on the nginx VM; fix `*_storage_device` |
 | Preflight: `api.<domain> resolves to [...]` | DNS records (step 2), or `dns_expected_ip` behind NAT |
 | TLS task fails (`http01`) | Port 80 reachable from the internet, and DNS pointing at nginx |
-| TLS task fails (`dns01`) | Plugin name / install method, credentials file format, `dns01_propagation_seconds` |
+| TLS task fails (`dns01`) | Plugin name / install method, credentials file format, `dns01_propagation_seconds` (not used for `route53`) |
+| `Require an ECDSA P-384 certificate` fails | The certificate has another key: for `dns01` / `http01`, `certbot delete --cert-name <domain>` and run again; for `byo`, provide an ECDSA P-384 certificate |
+| `Require Ubuntu 26.04 or later with OpenSSL 3.5 or later` fails | The nginx VM is on an older Ubuntu; rebuild it on Ubuntu 26.04 |
+| `Require the post-quantum key exchange groups in nginx.conf` fails | `k8s_infra_branch` points to a k8s-infra version without the TLS policy in `nginx/<type>/nginx.conf.sample` |
 | RKE2 nodes don't join | Ports 9345 / 6443 between nodes; the first control-plane entry is reachable |
 | Downloads time out | Outbound HTTPS to the hosts listed in step 1 |
 

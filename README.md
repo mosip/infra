@@ -645,7 +645,8 @@ On your deployment branch, edit the files of the profile you'll use:
   ssh_key_name        = "mosip-aws"          # AWS key pair; the SSH_PRIVATE_KEY secret must hold its private key
   aws_provider_region = "ap-south-1"
   zone_id             = "<route53_zone_id>"
-  ami                 = "ami-0ad21ae1d0696ad58"  # Ubuntu 24.04
+  ami                 = "ami-0ad21ae1d0696ad58"  # Ubuntu 24.04, cluster nodes
+  nginx_ami           = "ami-0e3c0368ae603fc18"  # Ubuntu 26.04, nginx (OpenSSL 3.5 for the TLS policy)
   vpc_name            = "mosip-boxes"        # created by base-infra
   network_cidr        = "10.0.0.0/8"
   WIREGUARD_CIDR      = "10.0.0.0/8"

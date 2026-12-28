@@ -8,6 +8,18 @@ variable "ami" {
   }
 }
 
+# nginx node AMI. Empty = var.ami. The nginx TLS policy (mosip/infra#605)
+# needs Ubuntu 26.04 / OpenSSL 3.5 for post-quantum key exchange, while the
+# cluster nodes stay on the Ubuntu release RKE2 supports.
+variable "nginx_ami" {
+  type    = string
+  default = ""
+  validation {
+    condition     = var.nginx_ami == "" || can(regex("^ami-[a-f0-9]{17}$", var.nginx_ami))
+    error_message = "Invalid nginx_ami format. It should be empty or in the format 'ami-xxxxxxxxxxxxxxxxx'"
+  }
+}
+
 variable "ssh_key_name" { type = string }
 
 variable "nginx_instance_type" {
