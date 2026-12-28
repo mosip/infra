@@ -105,8 +105,10 @@
 - name: Require an ECDSA P-384 certificate
   ansible.builtin.assert:
     that:
-      - "'id-ecPublicKey' in tls_cert_text.stdout"
-      - "'secp384r1' in tls_cert_text.stdout"
+      # Match the key's own lines, not the whole text: a subject or SAN
+      # containing "secp384r1" must not pass.
+      - "tls_cert_text.stdout is search('(?m)^\\s*Public Key Algorithm: id-ecPublicKey\\s*$')"
+      - "tls_cert_text.stdout is search('(?m)^\\s*ASN1 OID: secp384r1\\s*$')"
     fail_msg: >-
       The certificate in {{ tls_live_dir }} is not ECDSA P-384
       ({{ tls_cert_text.stdout_lines | select('search', 'Public Key Algorithm|Public-Key|ASN1 OID') | map('trim') | join('; ') }}).

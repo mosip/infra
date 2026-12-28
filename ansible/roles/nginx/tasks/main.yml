@@ -270,7 +270,10 @@
     # verifies, and where `group` is set, "Negotiated TLS1.3 group: <group>".
     # OpenSSL 3.5 prints no group name for classical groups, so the Java case
     # only checks that it connects (secp384r1 is the only one it shares).
-    # Refused: no "New, TLSv1.x" line.
+    # Refused: "New, (NONE), Cipher is (NONE)" and the alert nginx sent
+    # (40 handshake failure for the groups, 70 protocol version for TLS 1.2).
+    # Requiring the alert means a connection that never reached nginx (empty
+    # output) fails instead of passing as a refusal.
     - name: Connect with each test client
       ansible.builtin.shell:
         cmd: >-
@@ -297,7 +300,9 @@
           nginx_tls_check.stdout is search('(?m)^New, TLSv1\\.3, Cipher is TLS_AES_256_GCM_SHA384')
           and 'Verify return code: 0' in nginx_tls_check.stdout
           and (item.group | length == 0 or ('Negotiated TLS1.3 group: ' ~ item.group) in nginx_tls_check.stdout)))
-        or (not item.accept and nginx_tls_check.stdout is search('(?m)^New, TLSv1\\.[23]'))
+        or (not item.accept and not (
+          nginx_tls_check.stdout is search('(?m)^New, \\(NONE\\), Cipher is \\(NONE\\)')
+          and nginx_tls_check.stdout is search('SSL alert number (40|70)\\b')))
 
     - name: Read the certificate chain nginx serves
       ansible.builtin.shell:
