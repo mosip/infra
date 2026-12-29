@@ -63,6 +63,11 @@ on:
         type: choice
         options: [terraform-route53, godaddy, cloudflare, rfc2136, manual]
         default: terraform-route53
+      GITHUB_ENVIRONMENT:
+        description: 'GitHub Environment for secrets/vars. Leave empty to use the branch name. Must match the environment used to create the resources.'
+        required: false
+        type: string
+        default: ''
 
 jobs:
   validate:
@@ -75,6 +80,8 @@ jobs:
             exit 1
           fi
           echo "Destroying ${{ inputs.CLOUD_PROVIDER }} / ${{ inputs.COMPONENT }} / ${{ inputs.PROFILE }} (confirm=${{ inputs.TERRAFORM_DESTROY }})"
+          echo "Branch (code + encrypted state): ${{ github.ref_name }}"
+          echo "GitHub Environment (secrets/vars): ${{ inputs.GITHUB_ENVIRONMENT || github.ref_name }}"
 
   base-infra:
     needs: validate
@@ -85,6 +92,7 @@ jobs:
     secrets: inherit
     with:
       CLOUD_PROVIDER: ${{ inputs.CLOUD_PROVIDER }}
+      GITHUB_ENVIRONMENT: ${{ inputs.GITHUB_ENVIRONMENT || github.ref_name }}
       COMPONENT: base-infra
       ACTION: destroy
       CONFIRM: ${{ inputs.TERRAFORM_DESTROY }}
@@ -102,6 +110,7 @@ jobs:
     secrets: inherit
     with:
       CLOUD_PROVIDER: ${{ inputs.CLOUD_PROVIDER }}
+      GITHUB_ENVIRONMENT: ${{ inputs.GITHUB_ENVIRONMENT || github.ref_name }}
       COMPONENT: vm
       PROFILE: ${{ inputs.PROFILE }}
       ACTION: destroy
@@ -122,6 +131,7 @@ jobs:
     secrets: inherit
     with:
       CLOUD_PROVIDER: ${{ inputs.CLOUD_PROVIDER }}
+      GITHUB_ENVIRONMENT: ${{ inputs.GITHUB_ENVIRONMENT || github.ref_name }}
       COMPONENT: dns
       PROFILE: ${{ inputs.PROFILE }}
       ACTION: destroy
@@ -142,6 +152,7 @@ jobs:
     secrets: inherit
     with:
       CLOUD_PROVIDER: ${{ inputs.CLOUD_PROVIDER }}
+      GITHUB_ENVIRONMENT: ${{ inputs.GITHUB_ENVIRONMENT || github.ref_name }}
       COMPONENT: storage
       PROFILE: ${{ inputs.PROFILE }}
       ACTION: destroy
@@ -159,6 +170,7 @@ jobs:
     secrets: inherit
     with:
       CLOUD_PROVIDER: ${{ inputs.CLOUD_PROVIDER }}
+      GITHUB_ENVIRONMENT: ${{ inputs.GITHUB_ENVIRONMENT || github.ref_name }}
       COMPONENT: compute
       PROFILE: ${{ inputs.PROFILE }}
       ACTION: destroy
@@ -177,6 +189,7 @@ jobs:
     secrets: inherit
     with:
       CLOUD_PROVIDER: ${{ inputs.CLOUD_PROVIDER }}
+      GITHUB_ENVIRONMENT: ${{ inputs.GITHUB_ENVIRONMENT || github.ref_name }}
       COMPONENT: iam
       PROFILE: ${{ inputs.PROFILE }}
       ACTION: destroy
@@ -194,6 +207,7 @@ jobs:
     secrets: inherit
     with:
       CLOUD_PROVIDER: ${{ inputs.CLOUD_PROVIDER }}
+      GITHUB_ENVIRONMENT: ${{ inputs.GITHUB_ENVIRONMENT || github.ref_name }}
       COMPONENT: security
       PROFILE: ${{ inputs.PROFILE }}
       ACTION: destroy

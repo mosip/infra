@@ -63,6 +63,11 @@ on:
         type: boolean
         required: false
         default: false
+      GITHUB_ENVIRONMENT:
+        description: 'GitHub Environment for secrets/vars. Empty = branch name.'
+        type: string
+        required: false
+        default: ''
     outputs:
       outcome:
         description: success | failure | skipped
@@ -71,9 +76,9 @@ on:
 jobs:
   terraform:
     runs-on: ubuntu-latest
-    environment: ${{ github.ref_name }}
+    environment: ${{ inputs.GITHUB_ENVIRONMENT || github.ref_name }}
     concurrency:
-      group: terraform-${{ inputs.CLOUD_PROVIDER }}-${{ inputs.COMPONENT }}-${{ inputs.PROFILE }}-${{ github.ref_name }}
+      group: terraform-${{ inputs.CLOUD_PROVIDER }}-${{ inputs.COMPONENT }}-${{ inputs.PROFILE }}-${{ inputs.GITHUB_ENVIRONMENT || github.ref_name }}
       cancel-in-progress: false
     permissions:
       contents: write
