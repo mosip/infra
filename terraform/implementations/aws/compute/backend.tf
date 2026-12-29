@@ -1,5 +1,5 @@
 terraform {
   backend "local" {
-    path = "profiles/mosip/aws-compute-mosip-issue-605-terraform.tfstate"
+    path = "profiles/mosip/aws-compute-mosip-soil1-terraform.tfstate"
   }
 }
