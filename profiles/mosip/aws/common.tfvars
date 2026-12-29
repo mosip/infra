@@ -9,10 +9,10 @@
 # ============================================================
 
 # Environment name — tags every resource and names the Ansible hosts
-cluster_name = "soil"
+cluster_name = "soil1"
 
 # MOSIP's domain (ex: sandbox.xyz.net)
-cluster_env_domain = "soil.mosip.net"
+cluster_env_domain = "soil1.mosip.net"
 
 # Email-ID used by certbot to notify SSL certificate expiry via email
 mosip_email_id = "rahulkatigar2000@gmail.com"

@@ -6,7 +6,7 @@
 cloud_provider = "aws"
 
 # Environment name
-jumpserver_name = "soil"
+jumpserver_name = "soil1"
 
 # Email-ID for SSL certificate notifications
 mosip_email_id = "rahulkatigar2000@gmail.com"
