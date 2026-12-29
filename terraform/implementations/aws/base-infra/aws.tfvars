@@ -6,19 +6,19 @@
 cloud_provider = "aws"
 
 # Environment name
-jumpserver_name = "soil1"
+jumpserver_name = "<jumpserver_name>"
 
 # Email-ID for SSL certificate notifications
-mosip_email_id = "rahulkatigar2000@gmail.com"
+mosip_email_id = "<mosip_email_id>"
 
 # SSH key name for AWS instances
-ssh_key_name = "mosip-aws"
+ssh_key_name = "<ssh_key_name>"
 
 # AWS region
 aws_provider_region = "ap-south-1"
 
 # Jump server instance type
-jumpserver_instance_type = "m6.medium"
+jumpserver_instance_type = "t3.medium"
 
 # Jump server AMI ID (required)
 jumpserver_ami_id = "ami-0ad21ae1d0696ad58"
@@ -45,6 +45,6 @@ enable_dns_support   = true
 
 # WireGuard automation configuration
 k8s_infra_repo_url     = "https://github.com/mosip/k8s-infra.git"
-k8s_infra_branch       = "issue-605"
+k8s_infra_branch       = "release-1.2.1.x"
 wireguard_peers        = 30
 enable_wireguard_setup = true
