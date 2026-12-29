@@ -6,13 +6,13 @@
 cloud_provider = "aws"
 
 # Environment name
-jumpserver_name = "<jumpserver_name>"
+jumpserver_name = "soil"
 
 # Email-ID for SSL certificate notifications
-mosip_email_id = "<mosip_email_id>"
+mosip_email_id = "rahulkatigar2000@gmail.com"
 
 # SSH key name for AWS instances
-ssh_key_name = "<ssh_key_name>"
+ssh_key_name = "mosip-aws"
 
 # AWS region
 aws_provider_region = "ap-south-1"
@@ -27,7 +27,7 @@ jumpserver_ami_id = "ami-0ad21ae1d0696ad58"
 create_jumpserver_eip = false
 
 # Network configuration
-network_name       = "mosip-boxes"
+network_name       = "default"
 network_cidr       = "10.0.0.0/16"
 public_subnets     = ["10.0.1.0/24", "10.0.2.0/24"]
 private_subnets    = ["10.0.3.0/24", "10.0.4.0/24"]
