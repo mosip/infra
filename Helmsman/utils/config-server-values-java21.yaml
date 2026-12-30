@@ -16,6 +16,9 @@ spring_profiles:
       spring_cloud_config_server_git_refreshRate: 5
   spring_fail_on_composite_error: false
 
+gitRepo:
+  version: "soil1"
+
 localRepo:
   enabled: false       # Set this to "true" inorder to Enable config-server to pull configurations from local git repo.
   spring_profiles_active: "native"
